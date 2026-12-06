@@ -106,6 +106,7 @@ button.on,button.go{background:var(--ac);color:#fff;border-color:var(--ac)}butto
 #nd{position:fixed;z-index:101;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));color:#ff9a4a;font:600 16px "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:1px;text-decoration:none;padding:8px;text-shadow:0 1px 6px rgba(0,0,0,.6)}#nd:hover{text-decoration:underline;color:#ffd0a8}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.3) 100%)}
 .logo{width:34px;height:34px;vertical-align:middle;margin-right:10px;border-radius:8px}
+#menu{z-index:10}body.mn #tc,body.mn #gauge,body.mn #vg,body.mn .hud{display:none!important}
 </style></head><body><noscript>Dirt Garage 3D needs JavaScript to run.</noscript>
 <canvas id="intro"></canvas><a id="nd" href="https://nullden.com" target="_blank" rel="noopener">nullden.com</a><div id="vg"></div><div class="hud" id="tl"></div><div class="hud" id="bl"></div><div class="hud" id="br">W/S throttle/brake · A/D steer · Space hop · Shift sprint · Q wheelie<br>In air: A/D spin · J whip · K backflip · F frontflip · L tabletop<br>R respawn · C camera · M garage menu</div><div class="hud" id="toast"></div>
 <canvas id="gauge" width="360" height="220"></canvas>
@@ -428,7 +429,7 @@ function step(dt){const v=cur(),e=eff(v),st=stOf(v.id),elec=v.k!='bike',K=keys;
  P.dist+=d;P.mon+=d/40;if(P.mon>=1){S.money+=Math.floor(P.mon);P.mon%=1}
  if(D.god)st.frame=100;if(D.inf)st.bat=100;if(D.clean){st.dirt=0;st.chain=100}
  // render
- const lt=(L?1:0)-(Rt?1:0);lean+=(clamp(Math.atan2(P.v*((P.air||P.stun>0)?0:P.yr),9.8)*.8,-.7,.7)-lean)*Math.min(1,8*dt);
+ const lt=(L?1:0)-(Rt?1:0);lean+=(clamp(Math.atan2(P.v*((P.air||P.stun>0)?0:P.yr),9.8)*-.8,-.7,.7)-lean)*Math.min(1,8*dt);
  sp+=((P.air?-Math.atan2(P.vy,Math.max(4,P.v))*.6:-Math.atan(s))-sp)*Math.min(1,(P.air?1.5:8)*dt);
  susp(dt,v,su,fw,bk);bikeG.position.set(P.x,P.y+(P.stun>0?-.1:0),P.z);bikeG.rotation.set(sp-P.pitch-P.wh+(P.sf-P.sr)*.6,P.h+P.yaw,(P.stun>0?(1.45*Math.sign(P.cs||1)-lean)*clamp((2.2-P.stun)/.25,0,1)+lean:lean+P.roll+P.tb),'YXZ');
  if(P.wh>.01&&P.stun<=0){const U=bikeG.userData,zr=(U.rG?U.rG.position.z:0)+U.rW.position.z,yr=(U.rG?U.rG.position.y:0)+U.rW.position.y;_a.set(0,yr,zr);_b.copy(_a).applyEuler(_E1.set(-P.wh,0,0));_b.subVectors(_a,_b).applyEuler(_E2.set(sp-P.pitch+(P.sf-P.sr)*.6,P.h+P.yaw,lean+P.roll+P.tb,'YXZ'));bikeG.position.add(_b)}
@@ -455,8 +456,8 @@ function uiOld(){const m=$('#menu'),v=cur(),st=stOf(v.id),e=eff(v);
 function buy(id){const x=vOf(id);if(S.money<x.p)return;S.money-=x.p;S.own[id]=1;S.cur=id;setBike();respawn();save();ui()}
 function fix(k,c){const st=stOf(S.cur);S.money-=c;st[k==='frame'?'frame':k]=k=='dirt'?0:100;if(k=='dirt')toast('Squeaky clean');save();ui();skin()}
 function mod(i,c){S.money-=c;stOf(S.cur).m[i]++;save();ui()}
-function openMenu(){paused=true;$('#menu').style.display='block';ui()}
-function closeMenu(){paused=false;$('#menu').style.display='none';skin();save()}
+function openMenu(){paused=true;releaseTouch();document.body.classList.add('mn');$('#menu').style.display='block';ui()}
+function closeMenu(){paused=false;document.body.classList.remove('mn');$('#menu').style.display='none';skin();save()}
 addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(k==' '||k.startsWith('Arrow'))e.preventDefault();
  if(k=='m'||k=='Escape'){if($('#dev').style.display=='block'){closeDev();return}paused?closeMenu():openMenu();return}if(paused)return;if(k==' '&&!keys[' '])hop=true;if(k=='r')respawn();if(k=='c'){camI=(camI+1)%6;cine=null;toast('Camera: '+CAMS[camI],1200)}keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.length==1?e.key.toLowerCase():e.key]=false});addEventListener('blur',()=>keys={});
@@ -508,7 +509,7 @@ function devUI(){const v=cur(),st=stOf(v.id);
  <h3>Save data</h3><div class=tabs>${Bt('S.best=0;P.score=0;save();devUI()','Reset best score')}${Bt('resetSave()',rs?'Click again to wipe everything':'Reset all progress')}</div>`}
 /* ---------- touch controls: buttons fire the same key events as the keyboard ---------- */
 document.querySelectorAll('#tc [data-k]').forEach(b=>{const k=b.dataset.k,fire=t=>dispatchEvent(new KeyboardEvent(t,{key:k}));
- b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');fire('keydown')});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b._pid=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');fire('keydown')});
  const up=()=>{b.classList.remove('on');fire('keyup')};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
 /* ---------- intro: pixel-in, light sweep, pixelate-out (tap to skip) ---------- */
 (function(){const c=$('#intro');if(!c)return;const s=document.createElement('canvas'),o=document.createElement('canvas'),x=c.getContext('2d'),sx=s.getContext('2d'),ox=o.getContext('2d'),d=Math.min(devicePixelRatio||1,2);let t0=0,done=false;
@@ -559,7 +560,8 @@ function pvLoop(t){requestAnimationFrame(pvLoop);const h=$('#pv');if(!paused||!h
 requestAnimationFrame(pvLoop);
 document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)openMenu()});
 /* ---------- v0.14: sky, dust, graphics quality, settings and changelog ---------- */
-const VER='0.17',CL=[
+const VER='0.18',CL=[
+{v:'0.18',t:'Bug fixes',i:['Fixed menu buttons sometimes not responding after playing: the menu now sits above everything, the on-screen controls are hidden and released while it is open, and a tap that gets lost is re-sent','Fixed the bike and rider leaning away from the turn: they now lean into corners','The game loop now survives an error instead of freezing']},
 {v:'0.17',t:'City and graphics',i:['City: golden-hour lighting with long shadows, lit windows, three building styles, bike lanes, stop lines, neon signs, pedestrians, cafe tables, car wheels and rooftop parapets','Graphics: sun glow, drifting clouds, warmer per-map lighting, filmic tone mapping and a speed-reactive vignette','High graphics: bloom glow, film-style colour grading, anti-aliasing, speed blur, chromatic aberration and film grain','Glossy PBR paint with sky reflections on the vehicles, smooth detailed terrain, depth haze, a glow around the sun, and grass, rocks and bushes outdoors','Vehicle models: brand decals, suspension linkages, bash guards, cables and brake hoses, smoother frame tubes, slotted rotors, spoked wheels with valves and two-row tread lugs, Dualtron hub motors and coil shocks, scooter folding hinges, moto side panels and cooling ribs, taller moto boots, helmet and jersey graphics','App polish: game icon, page description and link-preview tags, theme colour, iOS home-screen icon and name, and Share / Copy link buttons in Settings']},
 {v:'0.16',t:'Intro, models and crashes',i:['Intro: the pixelating logo intro now has a nullden.com link in the bottom-left corner','More detailed vehicles: coil springs on shocks, dark rims with accent stripes, hub flanges, stems and brake levers, bottle, chain and sprocket, handguards, scooter display and springs, rider straps','Realistic crash tumble: the rider is thrown clear and tumbles, bounces and slides while the bike skids','Fixes: normal jumps no longer count as bad landings, and flips and landings are judged more fairly','Sound: synthesized mid/high-pitched electric motor whine that rises with wheel speed (two-tone on the Dualtron), tyre and skid noise that changes with the surface, freewheel clicks, plus jump, landing, hit, crash, boost and trick sounds. Volume in Settings, N to mute']},
 {v:'0.15',t:'Adrenaline Junkie',i:['New map: a giant canyon path with huge ramps, landing tables and boost pads','Wheelies are easier: stronger auto-balance, softer fall-back, shorter distance for the bonus','Flips are easier: faster rotation, stronger auto-levelling and more forgiving landings','City: shop fronts with awnings, rooftop units and billboards, traffic lights, benches, bins, hydrants, signs, manholes, bus stops and a fountain plaza']},
@@ -690,6 +692,12 @@ if(document.head)[['icon',64],['apple-touch-icon',180]].forEach(([rel,n])=>{cons
 function flash(b,t){if(!b)return;const o=b.textContent;b.textContent=t;setTimeout(()=>{b.textContent=o},1300)}
 async function shareGame(b){const d={title:'Dirt Garage 3D',text:'Ride bikes, e-scooters and e-motos through a city, trails and a canyon of giant ramps.',url:location.href};try{if(navigator.share){await navigator.share(d);flash(b,'Shared');return}}catch(e){if(e&&e.name=='AbortError')return}copyLink(b)}
 async function copyLink(b){const u=location.href;try{await navigator.clipboard.writeText(u);flash(b,'Copied!')}catch(e){try{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();flash(b,'Copied!')}catch(_){flash(b,'Copy failed')}}}
-let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused){step(dt);hud(dt)}gauge(dt);sndUpdate(dt);if(!paused)renderMain();requestAnimationFrame(loop)}
+/* ---------- menu input safety ---------- */
+function releaseTouch(){keys={};hop=false;document.querySelectorAll('#tc button').forEach(b=>{b.classList.remove('on');try{if(b._pid!=null)b.releasePointerCapture(b._pid)}catch(_){}})}
+let pdOK=false,pdX=0,pdY=0,gotClick=false;const MSEL='#menu button,#menu .vi,#dev button';
+addEventListener('pointerdown',e=>{pdOK=!!(e.target.closest&&e.target.closest(MSEL));pdX=e.clientX;pdY=e.clientY;gotClick=false},true);
+addEventListener('click',()=>{gotClick=true},true);
+addEventListener('pointerup',e=>{if(!pdOK)return;pdOK=false;if(Math.hypot(e.clientX-pdX,e.clientY-pdY)>12)return;const cx=e.clientX,cy=e.clientY;setTimeout(()=>{if(gotClick)return;const el=document.elementFromPoint(cx,cy),t=el&&el.closest&&el.closest(MSEL);if(t&&!t.disabled)t.click()},40)},true);
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{if(!paused){step(dt);hud(dt)}gauge(dt);sndUpdate(dt);if(!paused)renderMain()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 applyGfx();applyTsz();loadMap(S.map||0);cam.position.set(P.x,P.y+4,P.z-8);openMenu();setInterval(save,5000);requestAnimationFrame(loop);
 </script></body></html>
