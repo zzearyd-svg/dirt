@@ -268,7 +268,7 @@ function mkBike(v){const g=new THREE.Group(),k=v.k,U=g.userData={},PI=Math.PI,V3
   tube(g,[.07,.425,-.05],[.07,r+.055,Rz],.006,blk);tube(g,[.07,.235,-.05],[.07,r-.055,Rz],.006,blk);box(g,.03,.09,.05,blk,.065,r-.08,Rz-.02);
   for(const s of[-.36,.36]){const gp=new THREE.Mesh(new THREE.CylinderGeometry(.019,.019,.1,8),blk);gp.rotation.z=PI/2;gp.position.set(s*.92,hy+.2,hz-.02);g.add(gp);box(g,.012,.012,.1,blk,s*.7,hy+.215,hz+.03)}
   tube(g,[-.36,hy+.2,hz-.02],[.36,hy+.2,hz-.02],.015,blk);tube(g,[0,hy,hz],[0,hy+.2,hz-.02],.025,blk);
-  for(const s of[-.17,.17])box(g,.1,.025,.1,blk,s,.31,-.05);
+  
   if(k=='ebike'){box(g,.1,.1,.4,M(0x111111),0,.4,.2).rotation.x=-.22;box(g,.12,.12,.14,blk,0,.33,-.05)}
   if(v.id=='car'){tube(g,BB,[0,r,Rz],.02,body);tube(g,ST,[0,r,Rz],.018,body);U.rW=wheel(g,r,tu);U.rW.position.set(0,r,Rz);ro(g,.05,r,Rz)}
   else{const rG=new THREE.Group();rG.position.set(0,.36,-.12);g.add(rG);U.rG=rG;tube(rG,[0,-.03,0],[0,-.01,-.48],.02,body);tube(rG,[0,.24,-.06],[0,-.01,-.48],.018,body);U.rW=wheel(rG,r,tu);U.rW.position.set(0,-.01,-.48);ro(rG,.05,-.01,-.48);U.sh=tube(g,[0,.58,-.18],[0,.42,.12],.028,gold)}
@@ -289,7 +289,7 @@ function susp(dt,v,su,thr,bk){const u=SU[v.id],q=1+stOf(v.id).m[1]*.1,U=bikeG.us
   for(let s=0;s<2;s++){const h=dt/2,ac=inp+(P.air?0:4.9)-ks*P[n]-c*P[vn];P[vn]+=ac*h;P[n]+=P[vn]*h;if(P[n]>T){P[n]=T;if(P[vn]>0)P[vn]*=-.3}else if(P[n]<0){P[n]=0;if(P[vn]<0)P[vn]*=-.2}}}
  const mf=P.sf,mr=P.sr,fa=U.fa;U.fG.position.set(U.fb.x,U.fb.y+mf*Math.cos(fa),U.fb.z-mf*Math.sin(fa));
  if(U.rG)U.rG.rotation.x=mr/U.rl;if(U.sh)U.sh.scale.y=1-clamp(mr*1.4,0,.3);
- U.fG.quaternion.setFromAxisAngle(U.fu,P.sa);wheels(dt,v,su,thr,bk,U);riderAnim(dt,U,{wh:P.wh,air:P.air,thr:thr,brk:bk,v:P.v,lean:lean,tb:P.tb,sf:P.sf,sr:P.sr,stun:P.stun,steer:((keys.a||keys.ArrowLeft)?1:0)-((keys.d||keys.ArrowRight)?1:0)})}
+ U.fG.quaternion.setFromAxisAngle(U.fu,P.sa);wheels(dt,v,su,thr,bk,U);riderAnim(dt,U,{pw:P.pw,rw:P.rw,sl:P.ps,spr:keys.Shift,wh:P.wh,air:P.air,thr:thr,brk:bk,v:P.v,lean:lean,tb:P.tb,sf:P.sf,sr:P.sr,stun:P.stun,steer:((keys.a||keys.ArrowLeft)?1:0)-((keys.d||keys.ArrowRight)?1:0)})}
 let camI=(S.cam??5),cine=null;const CAMS=['Chase','Close chase','Helmet cam','Handlebar cam','TV cam','Close 3rd person'],qF=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI),qT=new THREE.Quaternion(),vX=new THREE.Vector3(1,0,0);
 function camera(dt,fx,fz){const U=bikeG.userData,fp=camI==2||camI==3;U.rd.visible=!fp;let fv=65+Math.abs(P.v)*.7;
  if(fp){bikeG.updateMatrixWorld(true);const l=camI==2?[U.hd[0],U.hd[1]+.08+U.rd.position.y,U.hd[2]+.1]:U.bc;cam.position.copy(bikeG.localToWorld(new THREE.Vector3(l[0],l[1],l[2])));cam.quaternion.copy(bikeG.quaternion).multiply(qT.setFromAxisAngle(vX,camI==3?.12:.05)).multiply(qF);fv=camI==2?85+Math.abs(P.v)*.5:75}
@@ -301,26 +301,35 @@ const _E1=new THREE.Euler(),_E2=new THREE.Euler(),_a=new THREE.Vector3(),_b=new 
 function setLimb(m,a,b){_d.subVectors(b,a);const l=_d.length();if(l<1e-4)return;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.y=l;m.quaternion.setFromUnitVectors(_up,_d.divideScalar(l))}
 function ik(A,B,l1,l2,pole,out){const d=_d2.subVectors(B,A),L=Math.min(d.length(),l1+l2-.002);d.normalize();const a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a));_n.copy(pole).addScaledVector(d,-pole.dot(d));if(_n.lengthSq()<1e-6)_n.set(0,0,1);_n.normalize();out.copy(A).addScaledVector(d,a).addScaledVector(_n,h)}
 function rider(U,rd,o){const PI=Math.PI,{k,id,hp,sh,M:M0}=o,M=c=>M0(c,0,.85,0),jc=[0xe53935,0x1e88e5,0x43a047,0xfb8c00,0x8e24aa,0x00acc1][(id.charCodeAt(0)+id.length)%6],jer=M(jc),sht=M(0x222831),skn=M(0xd9a47c),glv=M(0x161616),shoe=M(0x111111),hel=M(k=='moto'?0x222222:0xfdd835),gog=M(0x0b0b0b),acc=M(0xff7a1a),pad=M(0x2b3138);
- const R=U.R={ph:0,st:0,bk:0,th:[],sh:[],ua:[],fa:[],ft:[],hd:[],crank:[]},add=(m,p)=>{(p||rd).add(m);return m},cyl=(r,m)=>add(new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,1,8),m)),L=Math.hypot(sh[1]-hp[1],sh[2]-hp[2]),bx=(w,h,d,m,x,y,z,p)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);p.add(q);return q};
+ const R=U.R={ph:0,st:0,bk:0,cr:0,tw:0,lt:0,sl:0,rec:0,tk:0,kk:0,th:[],sh:[],ua:[],fa:[],ft:[],hd:[],crank:[],pd:[]},add=(m,p)=>{(p||rd).add(m);return m},cyl=(r,m)=>add(new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,1,8),m)),L=Math.hypot(sh[1]-hp[1],sh[2]-hp[2]),bx=(w,h,d,m,x,y,z,p)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);p.add(q);return q};
  U.k=k;U.o=o;const tg=R.tg=add(new THREE.Group());let m=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,L,8),jer);m.position.y=L/2;tg.add(m);
  m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.42,8),jer);m.rotation.z=PI/2;m.position.y=L*.95;tg.add(m);if(k!='moto')bx(.24,.3,.12,pad,0,L*.55,-.14,tg);for(const s of[-.07,.07])bx(.04,L*.6,.02,pad,s,L*.6,.125,tg);bx(.28,.04,.02,acc,0,L*.72,.135,tg);bx(.28,.04,.02,acc,0,L*.62,.135,tg);
  const hg=R.hg=add(new THREE.Group());m=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),skn);m.position.y=.02;hg.add(m);
  m=new THREE.Mesh(new THREE.SphereGeometry(.135,12,8,0,PI*2,0,PI*.62),hel);m.position.y=.05;hg.add(m);bx(.15,.025,.1,hel,0,.09,.14,hg).rotation.x=.25;bx(.19,.06,.05,gog,0,.03,.1,hg);bx(.19,.015,.055,acc,0,.065,.1,hg);bx(.04,.015,.26,acc,0,.19,0,hg);
  if(k=='moto'||id=='sla'||id=='meg')bx(.15,.07,.09,hel,0,-.06,.09,hg);
- for(let i=0;i<2;i++){R.th.push(cyl(.075,sht));R.sh.push(cyl(.055,pad));R.ua.push(cyl(.05,jer));R.fa.push(cyl(.04,skn));const f=add(new THREE.Group());bx(.1,.07,.26,shoe,0,-.03,.06,f);if(k=='moto'||id=='sla'||id=='meg')bx(.11,.2,.12,shoe,0,.08,-.03,f);R.ft.push(f);R.hd.push(add(new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),glv)));R.crank.push(cyl(.015,M(0x777777)))}
- if(k!='bike'&&k!='ebike')R.crank.forEach(c=>c.visible=false)}
-function riderAnim(dt,U,c){const R=U.R;if(!R)return;const bike=U.k=='bike'||U.k=='ebike',T=performance.now()/1000,o=U.o,k6=Math.min(1,6*dt);
- if(bike){if(!c.air&&c.thr&&c.stun<=0)R.ph+=clamp(c.v*.8+2,2,16)*dt;else R.ph+=(Math.round(R.ph/Math.PI)*Math.PI-R.ph)*Math.min(1,3*dt)}
- R.st+=((c.air?1:(!c.thr&&c.v>9?.55:0))-R.st)*k6;R.bk+=((c.brk&&c.v>2?1:0)-R.bk)*k6;
- const cr=(c.sf+c.sr)*.4,br=c.v<1?Math.sin(T*2)*.004:0,hy=o.hp[1]+R.st*.16-cr+br,hz=o.hp[2]-R.st*.1-R.bk*.12-(c.wh||0)*.3,sy=o.sh[1]+R.st*.05-cr*.6+br-(c.wh||0)*.08,sz=o.sh[2]+(c.thr?.04:0)-R.bk*.1-R.st*.05-(c.wh||0)*.25;
- const rd=U.rd;rd.rotation.set(0,0,-c.lean*.35-c.tb*.85);rd.position.set(0,0,0);
+ for(let i=0;i<2;i++){R.th.push(cyl(.075,sht));R.sh.push(cyl(.055,pad));R.ua.push(cyl(.05,jer));R.fa.push(cyl(.04,skn));const f=add(new THREE.Group());bx(.1,.07,.26,shoe,0,-.03,.06,f);if(k=='moto'||id=='sla'||id=='meg')bx(.11,.2,.12,shoe,0,.08,-.03,f);R.ft.push(f);R.hd.push(add(new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),glv)));R.crank.push(cyl(.015,M(0x777777)));R.pd.push(add(new THREE.Mesh(new THREE.BoxGeometry(.1,.025,.1),shoe)))}
+ if(k!='bike'&&k!='ebike'){R.crank.forEach(c=>c.visible=false);R.pd.forEach(c=>c.visible=false)}}
+const _q1=new THREE.Quaternion();
+function riderAnim(dt,U,c){const R=U.R;if(!R)return;const bike=U.k=='bike'||U.k=='ebike',T=performance.now()/1000,o=U.o,k6=Math.min(1,6*dt),k12=Math.min(1,12*dt),wh=c.wh||0,spr=!!c.spr,grd=!c.air&&c.stun<=0;
+ // pedalling: the crank phase follows the throttle; coasting settles the pedals level
+ if(bike){if(grd&&c.thr)R.ph+=clamp(c.v*.8+2,2,16)*(spr?1.15:1)*dt;else R.ph+=(Math.round(R.ph/Math.PI)*Math.PI-R.ph)*Math.min(1,3*dt)}
+ R.sl+=((c.sl||0)-R.sl)*Math.min(1,3*dt);const climb=clamp(R.sl*2.5,0,1)*(c.thr?1:0),desc=clamp(-R.sl*2.5,0,1)*(c.thr?0:1);
+ R.st+=((c.air?1:(spr&&c.thr&&bike?.8:(!c.thr&&c.v>9?.55:0)))-R.st)*k6;R.bk+=((c.brk&&c.v>2?1:0)-R.bk)*k6;
+ R.cr+=((c.sf+c.sr)*.4-R.cr)*k12;R.lt+=(c.lean-R.lt)*Math.min(1,8*dt);R.tw+=(c.steer*.3-R.tw)*Math.min(1,6*dt);
+ R.tk+=((c.air&&Math.abs(c.pw||0)>3?clamp(Math.abs(c.pw)/8,0,1):0)-R.tk)*k6;R.kk+=((c.air&&Math.abs(c.rw||0)>3?clamp(Math.abs(c.rw)/8,0,1):0)-R.kk)*k6;R.rec=Math.max(0,R.rec-dt*1.6);
+ const ex=clamp((c.tb||0)/1.2,0,1),bob=bike&&grd&&c.thr?Math.sin(R.ph*2)*.008:0,sway=bike&&grd&&c.thr?Math.sin(R.ph)*(.01+R.st*.025):0,br=c.v<1?Math.sin(T*2)*.004:0,cr=R.cr;
+ const hy=o.hp[1]+R.st*.16-cr-desc*.07+bob+br-R.rec*.15,hz=o.hp[2]-R.st*.1-R.bk*.12-wh*.3-desc*.1-ex*.08-R.tk*.05,sy=o.sh[1]+R.st*.05-cr*.6+br-wh*.08-R.bk*.04-ex*.04,sz=o.sh[2]+(c.thr?.04:0)+climb*.07-R.bk*.1-R.st*.05-wh*.25-desc*.06;
+ // body english: the rider leans less than the bike, shifts toward the outside of the turn, rocks when sprinting, and rises from behind the bike after a crash
+ const rd=U.rd;rd.rotation.set(0,0,-c.lean*.35-c.tb*.85);rd.position.set(c.lean*.12+sway,-R.rec*.25,-R.rec*.45);rd.rotation.x=-R.rec*1.2;
  if(c.stun>0&&TM.on)tumbleRd(dt,U);
- _a.set(0,hy,hz);_b.set(0,sy,sz);_c.subVectors(_b,_a).normalize();R.tg.position.copy(_a);R.tg.quaternion.setFromUnitVectors(_up,_c);
- R.hg.position.copy(_b).addScaledVector(_c,.15);R.hg.position.z+=.03;R.hg.rotation.set(.1-(c.air?.12:0)+(bike?0:-.05),c.steer*.6,0);
- for(const s of[1,-1]){const i=s>0?0:1;let fx,fy,fz;
-  if(bike){const a=R.ph+(s>0?0:Math.PI);fx=s*.17;fy=.36+.17*Math.sin(a);fz=-.05+.17*Math.cos(a);_a.set(s*.09,.33,-.05);_k.set(fx,fy-.03,fz);setLimb(R.crank[i],_a,_k)}else{fx=s*o.ft[0];fy=o.ft[1];fz=o.ft[2]}
-  if(c.stun>0){fx+=Math.sin(T*10+i*2)*.25;fy+=.25+Math.cos(T*8+i)*.25;fz+=Math.sin(T*12+i)*.3}_a.set(s*.09,hy,hz);_b.set(fx,fy,fz);_pl.set(s*.15,0,1);ik(_a,_b,.46,.46,_pl,_k);setLimb(R.th[i],_a,_k);setLimb(R.sh[i],_k,_b);R.ft[i].position.copy(_b);
-  _a.set(s*.2,sy-.03,sz);_b.set(s*o.gr[0]+(c.stun>0?Math.sin(T*9+i)*.35:0),o.gr[1]+(c.stun>0?.3+Math.cos(T*11+i)*.3:0),o.gr[2]+(c.stun>0?Math.sin(T*13+i)*.3:0));_pl.set(s,-.6,-.4);ik(_a,_b,.36,.34,_pl,_k);setLimb(R.ua[i],_a,_k);setLimb(R.fa[i],_k,_b);R.hd[i].position.copy(_b)}}
+ _a.set(0,hy,hz);_b.set(0,sy,sz);_c.subVectors(_b,_a).normalize();R.tg.position.copy(_a);R.tg.quaternion.setFromUnitVectors(_up,_c);R.tg.quaternion.premultiply(_q1.setFromAxisAngle(_c,R.tw));
+ R.hg.position.copy(_b).addScaledVector(_c,.15);R.hg.position.z+=.03;R.hg.rotation.set(.1-(c.air?.12:0)+(bike?0:-.05)+(c.v<1?Math.sin(T*.5)*.05:0),R.tw*2+(c.v<1?Math.sin(T*.6)*.35:0),-R.lt*.5);
+ for(const s of[1,-1]){const i=s>0?0:1;let fx,fy,fz,ank=0;
+  if(bike){const a=R.ph+(s>0?0:Math.PI);fx=s*.17;fy=.36+.17*Math.sin(a);fz=-.05+.17*Math.cos(a);ank=-.25*Math.sin(a+.4);_a.set(s*.09,.33,-.05);_k.set(fx,fy-.03,fz);setLimb(R.crank[i],_a,_k);R.pd[i].position.copy(_k)}else{fx=s*o.ft[0];fy=o.ft[1];fz=o.ft[2]}
+  fy+=R.tk*.2;fz-=R.tk*.12;fx+=s*R.kk*.18+Math.sign(c.rw||0)*R.kk*.12;
+  if(c.stun>0){fx+=Math.sin(T*10+i*2)*.25;fy+=.25+Math.cos(T*8+i)*.25;fz+=Math.sin(T*12+i)*.3}
+  _a.set(s*.09,hy,hz);_b.set(fx,fy,fz);_pl.set(s*(.15+R.kk*.2),-R.tk*.3,1);ik(_a,_b,.46,.46,_pl,_k);setLimb(R.th[i],_a,_k);setLimb(R.sh[i],_k,_b);R.ft[i].position.copy(_b);R.ft[i].rotation.x=ank+(U.k=='moto'?.15:0);
+  _a.set(s*.2,sy-.03,sz);_b.set(s*o.gr[0]+(c.stun>0?Math.sin(T*9+i)*.35:0),o.gr[1]+(c.stun>0?.3+Math.cos(T*11+i)*.3:0),o.gr[2]+(c.stun>0?Math.sin(T*13+i)*.3:0));_pl.set(s*(1+Math.abs(c.steer)*.5),-.6,-.4);ik(_a,_b,.36,.34,_pl,_k);setLimb(R.ua[i],_a,_k);setLimb(R.fa[i],_k,_b);R.hd[i].position.copy(_b)}}
 const shd=new THREE.Mesh(new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));scene.add(shd);
 function shadow(dt){const g=Hm(P.x,P.z),h=Math.max(0,P.y-g);sun.position.set(P.x+SUNO[0],P.y+SUNO[1],P.z+SUNO[2]);skyFx(dt);sun.target.position.set(P.x,P.y,P.z);if(skyM)skyM.position.copy(cam.position);dustFx(dt);shd.position.set(P.x,g+.05,P.z);shd.rotation.y=P.h;shd.scale.set(.5/(1+h*.25),1,1.1/(1+h*.25));shd.material.opacity=.38/(1+h*.5)}
 /* ---------- extra model detail, realistic crash tumble ---------- */
@@ -365,7 +374,7 @@ function tumbleRd(dt,U){const t=TM,rd=t.rd,r=t.r;t.v.y-=9.8*dt;t.p.addScaledVect
  r.x+=t.w.x*dt;r.y+=t.w.y*dt;r.z+=t.w.z*dt;
  if(t.rest){const tx=Math.round((r.x-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2,k=Math.min(1,5*dt);r.x+=(tx-r.x)*k;r.z+=(0-r.z)*k}
  rd.rotation.copy(r);_a.set(0,.95,0).applyEuler(r);rd.position.copy(t.p).sub(_a)}
-function endTumble(){if(!TM.on)return;TM.on=0;const rd=TM.rd;if(TM.bike===bikeG){bikeG.attach(rd);rd.position.set(0,0,0);rd.rotation.set(0,0,0)}else if(rd.parent)rd.parent.remove(rd)}
+function endTumble(){if(!TM.on)return;TM.on=0;const rd=TM.rd;if(TM.bike===bikeG){bikeG.attach(rd);rd.position.set(0,0,0);rd.rotation.set(0,0,0);if(bikeG.userData.R)bikeG.userData.R.rec=1}else if(rd.parent)rd.parent.remove(rd)}
 function skin(){const st=stOf(S.cur),b=new THREE.Color(0x5a4026);for(const[m,c]of tints)m.color.copy(c).lerp(b,st.dirt/130)}
 /* ---------- player ---------- */
 let P={},keys={},hop=false,paused=true,tt=0,sp=0,lean=0;const D={god:0,inf:0,clean:0,dbg:0,spd:1,grav:1,jmp:1};
@@ -561,7 +570,7 @@ requestAnimationFrame(pvLoop);
 document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)openMenu()});
 /* ---------- v0.14: sky, dust, graphics quality, settings and changelog ---------- */
 const VER='0.18',CL=[
-{v:'0.18',t:'Bug fixes',i:['Fixed menu buttons sometimes not responding after playing: the menu now sits above everything, the on-screen controls are hidden and released while it is open, and a tap that gets lost is re-sent','Fixed the bike and rider leaning away from the turn: they now lean into corners','The game loop now survives an error instead of freezing']},
+{v:'0.18',t:'Bug fixes',i:['Fixed menu buttons sometimes not responding after playing: the menu now sits above everything, the on-screen controls are hidden and released while it is open, and a tap that gets lost is re-sent','Fixed the bike and rider leaning away from the turn: they now lean into corners','The game loop now survives an error instead of freezing','Rider animation: pedals move with the cranks, ankles flex, hips bob and sway, out-of-the-saddle sprinting, torso twists into corners, the head stays level and looks into turns, weight drops back when descending and forward when climbing, tuck in flips, legs kick out in whips, and the rider gets back up after a crash']},
 {v:'0.17',t:'City and graphics',i:['City: golden-hour lighting with long shadows, lit windows, three building styles, bike lanes, stop lines, neon signs, pedestrians, cafe tables, car wheels and rooftop parapets','Graphics: sun glow, drifting clouds, warmer per-map lighting, filmic tone mapping and a speed-reactive vignette','High graphics: bloom glow, film-style colour grading, anti-aliasing, speed blur, chromatic aberration and film grain','Glossy PBR paint with sky reflections on the vehicles, smooth detailed terrain, depth haze, a glow around the sun, and grass, rocks and bushes outdoors','Vehicle models: brand decals, suspension linkages, bash guards, cables and brake hoses, smoother frame tubes, slotted rotors, spoked wheels with valves and two-row tread lugs, Dualtron hub motors and coil shocks, scooter folding hinges, moto side panels and cooling ribs, taller moto boots, helmet and jersey graphics','App polish: game icon, page description and link-preview tags, theme colour, iOS home-screen icon and name, and Share / Copy link buttons in Settings']},
 {v:'0.16',t:'Intro, models and crashes',i:['Intro: the pixelating logo intro now has a nullden.com link in the bottom-left corner','More detailed vehicles: coil springs on shocks, dark rims with accent stripes, hub flanges, stems and brake levers, bottle, chain and sprocket, handguards, scooter display and springs, rider straps','Realistic crash tumble: the rider is thrown clear and tumbles, bounces and slides while the bike skids','Fixes: normal jumps no longer count as bad landings, and flips and landings are judged more fairly','Sound: synthesized mid/high-pitched electric motor whine that rises with wheel speed (two-tone on the Dualtron), tyre and skid noise that changes with the surface, freewheel clicks, plus jump, landing, hit, crash, boost and trick sounds. Volume in Settings, N to mute']},
 {v:'0.15',t:'Adrenaline Junkie',i:['New map: a giant canyon path with huge ramps, landing tables and boost pads','Wheelies are easier: stronger auto-balance, softer fall-back, shorter distance for the bonus','Flips are easier: faster rotation, stronger auto-levelling and more forgiving landings','City: shop fronts with awnings, rooftop units and billboards, traffic lights, benches, bins, hydrants, signs, manholes, bus stops and a fountain plaza']},
