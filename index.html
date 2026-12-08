@@ -106,12 +106,16 @@ button.on,button.go{background:var(--ac);color:#fff;border-color:var(--ac)}butto
 #nd{position:fixed;z-index:101;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));color:#ff9a4a;font:600 16px "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:1px;text-decoration:none;padding:8px;text-shadow:0 1px 6px rgba(0,0,0,.6)}#nd:hover{text-decoration:underline;color:#ffd0a8}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.3) 100%)}
 .logo{width:34px;height:34px;vertical-align:middle;margin-right:10px;border-radius:8px}
+.xpb{display:inline-block;width:80px;height:6px;background:rgba(128,128,128,.35);border-radius:3px;overflow:hidden;vertical-align:middle}.xpb s{display:block;height:100%;background:#7ddc6a}
+.lvb{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700}.lvb+.cash{margin-left:14px}
+#res{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:12}#res h2{margin:0 0 6px}
+#md{left:50%;top:calc(54px + env(safe-area-inset-top,0px));transform:translateX(-50%);text-align:center;font-size:16px;display:none;white-space:nowrap}
 #menu{z-index:10}body.mn #tc,body.mn #gauge,body.mn #vg,body.mn .hud{display:none!important}
 </style></head><body><noscript>Dirt Garage 3D needs JavaScript to run.</noscript>
 <canvas id="intro"></canvas><a id="nd" href="https://nullden.com" target="_blank" rel="noopener">nullden.com</a><div id="vg"></div><div class="hud" id="tl"></div><div class="hud" id="bl"></div><div class="hud" id="br">W/S throttle/brake · A/D steer · Space hop · Shift sprint · Q wheelie<br>In air: A/D spin · J whip · K backflip · F frontflip · L tabletop<br>R respawn · C camera · M garage menu</div><div class="hud" id="toast"></div>
 <canvas id="gauge" width="360" height="220"></canvas>
 <div id="tc"><button id="cL" data-k="a">◀</button><button id="cR" data-k="d">▶</button><button id="cG" data-k="w">GAS</button><button id="cB" data-k="s">BRAKE</button><button id="cH" data-k=" " class="sm">HOP</button><button id="cS" data-k="Shift" class="sm">BOOST</button><button id="cJ" data-k="j" class="sm">WHIP</button><button id="cK" data-k="k" class="sm">BACK</button><button id="cF" data-k="f" class="sm">FRONT</button><button id="cT" data-k="l" class="sm">TABLE</button><button id="cW" data-k="q" class="sm">WHEEL</button><button id="cC" data-k="c" class="tp">CAM</button><button id="cM" data-k="m" class="tp">☰</button><button id="cZ" data-k="r" class="tp">↺</button></div>
-<div id="rot"><div>Rotate your phone to landscape for the best experience<br><br><button onclick="this.parentNode.parentNode.style.display='none'">Play anyway</button></div></div><div class="hud" id="dbg"></div><div id="menu"></div><div id="dev"></div>
+<div id="rot"><div>Rotate your phone to landscape for the best experience<br><br><button onclick="this.parentNode.parentNode.style.display='none'">Play anyway</button></div></div><div class="hud" id="md"></div><div class="hud" id="dbg"></div><div id="menu"></div><div id="dev"></div><div id="res"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -379,7 +383,7 @@ function skin(){const st=stOf(S.cur),b=new THREE.Color(0x5a4026);for(const[m,c]o
 /* ---------- player ---------- */
 let P={},keys={},hop=false,paused=true,tt=0,sp=0,lean=0;const D={god:0,inf:0,clean:0,dbg:0,spd:1,grav:1,jmp:1};
 function respawn(){if(typeof endTumble=='function')endTumble();const s=MAP.st;P={x:s[0],z:s[1],h:0,y:Hm(s[0],s[1]),v:0,vy:0,air:false,stun:0,pitch:0,roll:0,yaw:0,tb:0,tbT:0,at:0,score:0,cd:0,dist:0,mon:0,combo:'',up:0,sf:0,sfv:0,sr:0,srv:0,wr:0,lvy:0,mh:0,sa:0,yr:0,wh:0,whv:0,wd:0,pw:0,rw:0,yw:0,ps:0,of:0,or:0,wf:0,wrr:0,bs:0,bz:0,cs:0};}
-function loadMap(i){S.map=i;if(world)scene.remove(world);world=new THREE.Group();scene.add(world);MAP=MAPS[i];B=[];PAD=[];MAP.init();
+function loadMap(i){MODE={id:'free',on:0};hideRes();S.map=i;if(world)scene.remove(world);world=new THREE.Group();scene.add(world);MAP=MAPS[i];B=[];PAD=[];MAP.init();
  scene.background=new THREE.Color(MAP.sky);scene.fog=new THREE.FogExp2(MAP.sky,.0042);setLight();setSky();
  const N=240,g=new THREE.PlaneGeometry(400,400,N,N);g.rotateX(-Math.PI/2);const p=g.attributes.position,c=new Float32Array(p.count*3),R=rng(5);
  for(let q=0;q<p.count;q++){const x=p.getX(q),z=p.getZ(q);p.setY(q,Hm(x,z));const k=SF[MAP.surf(x,z)].c,n=.92+R()*.16;c.set([k[0]*n,k[1]*n,k[2]*n],q*3)}
@@ -387,15 +391,15 @@ function loadMap(i){S.map=i;if(world)scene.remove(world);world=new THREE.Group()
  setBike();respawn();save()}
 function setBike(){if(bikeG)scene.remove(bikeG);bikeG=mkBike(cur());scene.add(bikeG);bikeG.traverse(o=>{if(o.isMesh)o.castShadow=true});skin()}
 let tTimer;function toast(t,ms=1800){if(/^(\+|Wheelie)/.test(t))snd('score');const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(tTimer);tTimer=setTimeout(()=>e.style.opacity=0,ms)}
-function crash(msg,dmg){const st=stOf(S.cur);if(D.god){P.v*=.6;toast(msg+' (god mode)',1000);return}snd('crash');startTumble();P.cs=(Math.random()<.5?-1:1)*(1+Math.abs(P.v)*.12);P.stun=2.2;P.v*=.35;st.frame=Math.max(0,st.frame-dmg);st.dirt=Math.min(100,st.dirt+10);P.combo='';toast(msg+' -'+Math.round(dmg)+'% frame')}
-function land(g,s,e,st){const raw=-(P.vy-s*P.v),sj=SU[S.cur],imp=raw*(1-clamp((sj[0]+sj[1])*(1+stOf(S.cur).m[1]*.1)*1.3,0,.5));P.sfv+=raw*.5;P.srv+=raw*.5;P.y=g;snd('land',raw);P.vy=s*P.v;P.lvy=P.vy;P.air=false;P.up=0;{const c=SF[MAP.surf(P.x,P.z)].c;if(imp>4)for(let q=0;q<10;q++)puff(P.x+(Math.random()-.5),P.y+.1,P.z+(Math.random()-.5),(Math.random()-.5)*3,1+Math.random()*2,(Math.random()-.5)*3,c)}
+function crash(msg,dmg){const st=stOf(S.cur);if(D.god){P.v*=.6;toast(msg+' (god mode)',1000);return}snd('crash');prog('crash');startTumble();P.cs=(Math.random()<.5?-1:1)*(1+Math.abs(P.v)*.12);P.stun=2.2;P.v*=.35;st.frame=Math.max(0,st.frame-dmg);st.dirt=Math.min(100,st.dirt+10);P.combo='';toast(msg+' -'+Math.round(dmg)+'% frame')}
+function land(g,s,e,st){const raw=-(P.vy-s*P.v),sj=SU[S.cur],imp=raw*(1-clamp((sj[0]+sj[1])*(1+stOf(S.cur).m[1]*.1)*1.3,0,.5));P.sfv+=raw*.5;P.srv+=raw*.5;P.y=g;snd('land',raw);prog('air',P.at);P.vy=s*P.v;P.lvy=P.vy;P.air=false;P.up=0;{const c=SF[MAP.surf(P.x,P.z)].c;if(imp>4)for(let q=0;q<10;q++)puff(P.x+(Math.random()-.5),P.y+.1,P.z+(Math.random()-.5),(Math.random()-.5)*3,1+Math.random()*2,(Math.random()-.5)*3,c)}
  const wr=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI,ep=Math.abs(wr(P.pitch-sp-Math.atan(s))),er=Math.abs(wr(P.roll)),ey=Math.abs(wr(P.yaw)),sk=Math.max(0,ep-.8)+Math.max(0,er-.9),bad=ep>1.2||er>1.3||ey>1.1||P.tb>1.1;
  if(P.at>.3&&bad){crash('Bad landing!',10+imp+ep*4);return}if(P.at>.3&&sk>0){st.frame=Math.max(0,st.frame-sk*5);P.v*=1-clamp(sk*.1,0,.25);toast('Rough landing',900)}
  if(imp>8)st.frame=Math.max(0,st.frame-(imp-8)*Math.max(.5,6.5-e.tough*.35));
  if(imp>17){crash('Slammed!',6);return}
  const f=Math.round(Math.abs(P.pitch)/TAU),r=Math.round(Math.abs(P.roll)/TAU),y=Math.round(Math.abs(P.yaw)/TAU);
  if(P.at>.45){const kinds=(f>0)+(r>0)+(y>0)+(P.tbT>.3),pts=Math.round((P.at*30+f*350+r*250+y*300+P.tbT*120)*Math.max(1,kinds));
-  if(pts>60){P.score+=pts;S.money+=pts/10;S.best=Math.max(S.best,P.score);toast('+'+pts+(f?' Flip':'')+(r?' Whip':'')+(y?' 360':'')+(P.tbT>.3?' Table':'')+' ($'+Math.round(pts/10)+')',2200)}}
+  if(pts>60){P.score+=pts;S.money+=pts/10;S.best=Math.max(S.best,P.score);prog('trick',pts,{f,r,y});toast('+'+pts+(f?' Flip':'')+(r?' Whip':'')+(y?' 360':'')+(P.tbT>.3?' Table':'')+' ($'+Math.round(pts/10)+')',2200)}}
  P.pitch=P.pitch-Math.round(P.pitch/TAU)*TAU;P.roll=P.roll-Math.round(P.roll/TAU)*TAU;P.yaw=P.yaw-Math.round(P.yaw/TAU)*TAU}
 function step(dt){const v=cur(),e=eff(v),st=stOf(v.id),elec=v.k!='bike',K=keys;
  const fw=K.w||K.ArrowUp,bk=K.s||K.ArrowDown,L=K.a||K.ArrowLeft,Rt=K.d||K.ArrowRight,spr=K.Shift,su=MAP.surf(P.x,P.z),sf=SF[su];
@@ -423,9 +427,9 @@ function step(dt){const v=cur(),e=eff(v),st=stOf(v.id),elec=v.k!='bike',K=keys;
   P.whv+=(tq-(K.q?5:7)*Math.sin(P.wh)-3.5*P.whv)*dt;P.wh+=P.whv*dt;
   if(P.wh<0){const sl=-P.whv;if(sl>3.5){st.frame=Math.max(0,st.frame-sl*.6);P.sfv+=sl*2}P.wh=0;P.whv=Math.max(0,P.whv)}
   if(P.wh>bp+.75){P.wh=0;P.whv=0;P.wd=0;crash('Looped out!',8)}}else{P.wh*=Math.max(0,1-4*dt);P.whv=0}
- if(P.wh>.3)P.wd+=Math.abs(P.v)*dt;else if(P.wd>0){if(P.wd>5){const pts=Math.round(P.wd*6);P.score+=pts;S.money+=pts/10;S.best=Math.max(S.best,P.score);toast('Wheelie '+Math.round(P.wd)+' m  +'+pts+' ($'+Math.round(pts/10)+')',2000)}P.wd=0}
+ if(P.wh>.3)P.wd+=Math.abs(P.v)*dt;else if(P.wd>0){if(P.wd>5){const pts=Math.round(P.wd*6);P.score+=pts;S.money+=pts/10;S.best=Math.max(S.best,P.score);prog('wheelie',P.wd,{pts});toast('Wheelie '+Math.round(P.wd)+' m  +'+pts+' ($'+Math.round(pts/10)+')',2000)}P.wd=0}
  if(!P.air){const dh=((P.h-P.mh+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(P.v)<1.5)P.mh=P.h;else{P.mh+=dh*Math.min(1,(3+e.grip*.8)*gr*(bk?.55:1)*(fw&&v.k=='moto'?.8:1)*dt);P.v*=1-Math.abs(dh)*.25*dt}}
- {let on=0;if(!P.air&&P.stun<=0)for(const b of PAD)if(Math.abs(P.x-b.x)<b.w/2&&Math.abs(P.z-b.z)<b.l/2){on=1;P.bs=2.2;if(P.v<top*1.35)P.v+=26*dt}if(on&&!P.bz){toast('BOOST!',600);snd('boost')}P.bz=on}
+ {let on=0;if(!P.air&&P.stun<=0)for(const b of PAD)if(Math.abs(P.x-b.x)<b.w/2&&Math.abs(P.z-b.z)<b.l/2){on=1;P.bs=2.2;if(P.v<top*1.35)P.v+=26*dt}if(on&&!P.bz){toast('BOOST!',600);snd('boost');prog('boost')}P.bz=on}
  const d=Math.abs(P.v)*dt;P.x+=Math.sin(P.mh)*P.v*dt;P.z+=Math.cos(P.mh)*P.v*dt;
  if(Math.abs(P.x)>186||Math.abs(P.z)>186){P.x=clamp(P.x,-186,186);P.z=clamp(P.z,-186,186);P.v*=.5}
  for(const b of B){const dx=P.x-b.x,dz=P.z-b.z,px=b.hx+.5-Math.abs(dx),pz=b.hz+.5-Math.abs(dz);if(px>0&&pz>0&&P.y-Hm(b.x,b.z)<2.5){if(px<pz)P.x+=Math.sign(dx)*px;else P.z+=Math.sign(dz)*pz;
@@ -435,7 +439,7 @@ function step(dt){const v=cur(),e=eff(v),st=stOf(v.id),elec=v.k!='bike',K=keys;
  else{const by=P.y+P.vy*dt-4.9*dt*dt,nv=(g-P.y)/dt;P.up=Math.max(nv,P.up-20*dt);const ln=g<by-.08,mom=Math.abs(P.v)>9&&P.up>2.5&&nv<P.up*.55;if(ln||mom){if(!ln)P.vy=P.up;P.air=true;P.y=ln?by:Math.max(g,P.y+P.vy*dt);P.at=0;P.tbT=0;P.pitch=P.roll=P.yaw=P.tb=0;P.up=0;P.pw=clamp((Math.atan(s)-P.ps)/Math.max(dt,.001),-3,3)*.15;P.rw=0;P.yw=0}else{P.y=g;P.vy=clamp(P.vy*.5+nv*.5,-15,15)}}
  P.ps=Math.atan(s);if(P.y<g-40)respawn();
  st.dirt=Math.min(100,st.dirt+d*sf.t);st.chain=Math.max(0,st.chain-d*.006*(1+st.dirt/60)*(spr&&fw?2:1));
- P.dist+=d;P.mon+=d/40;if(P.mon>=1){S.money+=Math.floor(P.mon);P.mon%=1}
+ P.dist+=d;P.mon+=d/40;prog('dist',d);if(P.mon>=1){S.money+=Math.floor(P.mon);P.mon%=1}
  if(D.god)st.frame=100;if(D.inf)st.bat=100;if(D.clean){st.dirt=0;st.chain=100}
  // render
  const lt=(L?1:0)-(Rt?1:0);lean+=(clamp(Math.atan2(P.v*((P.air||P.stun>0)?0:P.yr),9.8)*-.8,-.7,.7)-lean)*Math.min(1,8*dt);
@@ -447,8 +451,8 @@ function step(dt){const v=cur(),e=eff(v),st=stOf(v.id),elec=v.k!='bike',K=keys;
 /* ---------- HUD ---------- */
 const bar=(n,v,col)=>`<div class=m>${n}<i><s style="width:${clamp(v,0,100)}%;background:${col}"></s></i></div>`;
 let ht=0,fps=60;function hud(dt){fps+=(1/Math.max(dt,.001)-fps)*.05;ht-=dt;if(ht>0)return;ht=.1;const v=cur(),st=stOf(v.id);
- $('#tl').innerHTML=`<b>${Math.round(Math.abs(P.v)*3.6)}</b> km/h &nbsp; <span class=mny>$${Math.floor(S.money)}</span><br>${v.n} · ${MAP.n}<br>Score ${P.score} · Best ${S.best}`;
- $('#bl').innerHTML=bar('Frame',st.frame,st.frame>30?'#7ddc6a':'#ff5a4d')+bar('Chain',st.chain,st.chain>35?'#7ddc6a':'#ffb347')+bar('Dirt',st.dirt,'#a67c52')+(v.k!='bike'?bar('Battery',st.bat,'#4fc3f7'):'')+(st.frame<=0?'<b style="color:#ff5a4d">FRAME BROKEN: open the workshop (M)</b>':'');skin();$('#vg').style.opacity=.65+Math.min(.35,Math.abs(P.v)/70);const db=$('#dbg');db.style.display=D.dbg?'block':'none';if(D.dbg)db.innerHTML=`FPS ${Math.round(fps)}<br>pos ${P.x.toFixed(0)}, ${P.y.toFixed(1)}, ${P.z.toFixed(0)}<br>surface ${MAP.surf(P.x,P.z)} · air ${P.air}<br>vy ${P.vy.toFixed(1)} · airtime ${P.at.toFixed(2)}<br>dist ${Math.round(P.dist)} m`}
+ $('#tl').innerHTML=`<b>${Math.round(Math.abs(P.v)*3.6)}</b> km/h &nbsp; <span class=mny>$${Math.floor(S.money)}</span><br>${v.n} · ${MAP.n}<br>Score ${P.score} · Best ${S.best}<br>LV ${lvl()} <i class="xpb"><s style="width:${xpPct()}%"></s></i>${xpPop.t>0?' <b style="color:#7ddc6a">+'+Math.round(xpPop.n)+' XP</b>':''}`;
+ $('#bl').innerHTML=bar('Frame',st.frame,st.frame>30?'#7ddc6a':'#ff5a4d')+bar('Chain',st.chain,st.chain>35?'#7ddc6a':'#ffb347')+bar('Dirt',st.dirt,'#a67c52')+(v.k!='bike'?bar('Battery',st.bat,'#4fc3f7'):'')+(st.frame<=0?'<b style="color:#ff5a4d">FRAME BROKEN: open the workshop (M)</b>':'');skin();hudX();$('#vg').style.opacity=.65+Math.min(.35,Math.abs(P.v)/70);const db=$('#dbg');db.style.display=D.dbg?'block':'none';if(D.dbg)db.innerHTML=`FPS ${Math.round(fps)}<br>pos ${P.x.toFixed(0)}, ${P.y.toFixed(1)}, ${P.z.toFixed(0)}<br>surface ${MAP.surf(P.x,P.z)} · air ${P.air}<br>vy ${P.vy.toFixed(1)} · airtime ${P.at.toFixed(2)}<br>dist ${Math.round(P.dist)} m`}
 /* ---------- menu ---------- */
 let tab=0;const bars=a=>['Speed','Accel','Grip','Jump','Tough'].map((n,i)=>`<div class=st>${n}<i><s style="width:${a[i]*10}%"></s></i></div>`).join('');
 function uiOld(){const m=$('#menu'),v=cur(),st=stOf(v.id),e=eff(v);
@@ -462,11 +466,11 @@ function uiOld(){const m=$('#menu'),v=cur(),st=stOf(v.id),e=eff(v);
  ['Grippy tyres: more grip','Suspension: tougher, higher jumps','Drivetrain/motor: speed and accel'].map((n,i)=>{const l=st.m[i],c=120*(l+1);return`<div class=row><span>${n} (level ${l}/3)</span><button ${l>=3||S.money<c?'disabled':''} onclick="mod(${i},${c})">${l>=3?'Maxed':'Upgrade $'+c}</button></div>`}).join('')}
  if(tab==2)h+='<div class=grid>'+MAPS.map((x,i)=>`<div class=card><h3>${x.n}</h3><p>${x.d}</p><button class=go onclick="loadMap(${i});closeMenu()">Ride here</button></div>`).join('')+'</div>';
  m.innerHTML=h}
-function buy(id){const x=vOf(id);if(S.money<x.p)return;S.money-=x.p;S.own[id]=1;S.cur=id;setBike();respawn();save();ui()}
+function buy(id){const x=vOf(id);if(S.money<x.p||lvl()<(LVR[id]||1))return;S.money-=x.p;S.own[id]=1;S.cur=id;setBike();respawn();save();ui()}
 function fix(k,c){const st=stOf(S.cur);S.money-=c;st[k==='frame'?'frame':k]=k=='dirt'?0:100;if(k=='dirt')toast('Squeaky clean');save();ui();skin()}
 function mod(i,c){S.money-=c;stOf(S.cur).m[i]++;save();ui()}
 function openMenu(){paused=true;releaseTouch();document.body.classList.add('mn');$('#menu').style.display='block';ui()}
-function closeMenu(){paused=false;document.body.classList.remove('mn');$('#menu').style.display='none';skin();save()}
+function closeMenu(){hideRes();paused=false;document.body.classList.remove('mn');$('#menu').style.display='none';skin();save()}
 addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(k==' '||k.startsWith('Arrow'))e.preventDefault();
  if(k=='m'||k=='Escape'){if($('#dev').style.display=='block'){closeDev();return}paused?closeMenu():openMenu();return}if(paused)return;if(k==' '&&!keys[' '])hop=true;if(k=='r')respawn();if(k=='c'){camI=(camI+1)%6;cine=null;toast('Camera: '+CAMS[camI],1200)}keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.length==1?e.key.toLowerCase():e.key]=false});addEventListener('blur',()=>keys={});
@@ -509,7 +513,7 @@ function devUI(){const v=cur(),st=stOf(v.id);
  const Sl=(k,n,a,b)=>`<div class=row><span>${n}: ${D[k].toFixed(1)}x</span><input type=range min=${a} max=${b} step=.1 value=${D[k]} oninput="D.${k}=+this.value;this.previousElementSibling.textContent='${n}: '+(+this.value).toFixed(1)+'x'"></div>`;
  const Bt=(f,n)=>`<button onclick="${f}">${n}</button>`;
  $('#dev').innerHTML=`<h1>Developer console</h1><div class=tabs><button class=go onclick="closeDev()">Back</button><span class=cash>$${Math.floor(S.money)}</span></div>
- <h3>Money</h3><div class=tabs>${[1000,10000,100000].map(n=>Bt(`addM(${n})`,'+$'+n.toLocaleString())).join('')}${Bt('S.money=0;save();devUI()','Set $0')}</div>
+ <h3>Money</h3><div class=tabs>${[1000,10000,100000].map(n=>Bt(`addM(${n})`,'+$'+n.toLocaleString())).join('')}${Bt('S.money=0;save();devUI()','Set $0')}${Bt('gainXP(1000);devUI()','+1000 XP')}${Bt('S.xp=XPL(30);save();devUI()','Level 30')}${Bt('newQuests();save();devUI()','Reroll quests')}</div>
  <h3>Garage: ${v.n}</h3><div class=tabs>${Bt('V.forEach(x=>{S.own[x.id]=1;stOf(x.id)});save();devUI()','Unlock all vehicles')}${Bt('svc(S.cur);devUI()','Full service')}${Bt('V.forEach(x=>S.own[x.id]&&svc(x.id));devUI()','Service all owned')}${Bt('stOf(S.cur).m=[3,3,3];save();devUI()','Max mods')}${Bt('stOf(S.cur).m=[0,0,0];save();devUI()','Reset mods')}${Bt('stOf(S.cur).frame=0;devUI()','Break frame')}${Bt('stOf(S.cur).dirt=100;devUI()','Cover in mud')}</div>
  <p>Frame ${Math.round(st.frame)}% · Chain ${Math.round(st.chain)}% · Dirt ${Math.round(st.dirt)}% · Battery ${Math.round(st.bat)}%</p>
  <h3>Cheats</h3><div class=tabs>${T('god','God mode')}${T('inf','Infinite battery')}${T('clean','Auto-maintain')}${T('dbg','Debug overlay')}</div>
@@ -552,11 +556,11 @@ function wk(v,st){const rc=Math.ceil((100-st.frame)*3),el=v.k!='bike',fs=Math.ma
  +['Tyres · grip','Suspension · toughness','Drivetrain · speed'].map((n,i)=>{const l=st.m[i],c=120*(l+1);return `<div class="wr"><div><small>${n}</small><div class="pips">${[0,1,2].map(j=>`<i class="${j<l?'on':''}"></i>`).join('')}</div></div><button ${l>=3||S.money<c?'disabled':''} onclick="mod(${i},${c})">${l>=3?'Max':'$'+c}</button></div>`}).join('')
  +`<h3>Paint · $25</h3><div class="sw">${[0xd9d9d9,0x2e7d32,0xc62828,0x1565c0,0xff7a1a,0x222222,0x8e24aa,0xfdd835].map(c=>`<button style="background:${hex(c)}" ${S.money<25?'disabled':''} onclick="paint(${c})"></button>`).join('')}</div>`}
 function ui(){const m=$('#menu');if(!vOf(sel)||(S.own[sel]&&sel!=S.cur))sel=S.cur;const v=vOf(sel),own=!!S.own[sel],st=stOf(sel);
- let h=`<div class="wrap"><h1><img class="logo" src="${ICON}" alt="">Dirt Garage <small>v${VER}</small></h1><div class="tabs">${['Garage','Maps','Settings','Changelog'].map((t,i)=>`<button class="${tab==i?'on':''}" onclick="tab=${i};ui()">${t}</button>`).join('')}<button class="go" onclick="closeMenu()">Ride</button><span class="cash mny">$${Math.floor(S.money)}</span></div>`;
- if(tab==0){h+=`<div class="lay"><div class="col">${V.map(x=>{const o=S.own[x.id];return `<div class="vi ${x.id==sel?'sel':''}" onclick="pick('${x.id}')"><i class="dot" style="background:${hex(stOf(x.id).col||x.c)}"></i><div><b>${x.n}</b><small>${KN[x.k]}</small></div><span class="tag ${o?'own':S.money<x.p?'no':''}">${x.id==S.cur?'RIDING':o?'OWNED':'$'+x.p}</span></div>`}).join('')}</div>`
-  +`<div class="ctr"><div id="pv" class="pv"></div><div class="info"><h2>${v.n}</h2><small>${KN[v.k]}</small>${bars(sts(v))}<p><span class="p">+ ${v.pro}</span><br><span class="c">− ${v.con}</span></p>${own?'':`<button class="go" ${S.money<v.p?'disabled':''} onclick="buy('${v.id}')">Buy for $${v.p}</button>`}</div></div>`
+ let h=`<div class="wrap"><h1><img class="logo" src="${ICON}" alt="">Dirt Garage <small>v${VER}</small></h1><div class="tabs">${['Garage','Play','Quests','Settings','Changelog'].map((t,i)=>`<button class="${tab==i?'on':''}" onclick="tab=${i};ui()">${t}</button>`).join('')}<button class="go" onclick="closeMenu()">Ride</button><span class="lvb">LV ${lvl()} <i class="xpb"><s style="width:${xpPct()}%"></s></i></span><span class="cash mny">$${Math.floor(S.money)}</span></div>`;
+ if(tab==0){h+=`<div class="lay"><div class="col">${V.map(x=>{const o=S.own[x.id];return `<div class="vi ${x.id==sel?'sel':''}" onclick="pick('${x.id}')"><i class="dot" style="background:${hex(stOf(x.id).col||x.c)}"></i><div><b>${x.n}</b><small>${KN[x.k]}</small></div><span class="tag ${o?'own':S.money<x.p?'no':''}">${x.id==S.cur?'RIDING':o?'OWNED':(lvl()<(LVR[x.id]||1)?'LV '+LVR[x.id]:'$'+x.p)}</span></div>`}).join('')}</div>`
+  +`<div class="ctr"><div id="pv" class="pv"></div><div class="info"><h2>${v.n}</h2><small>${KN[v.k]}</small>${bars(sts(v))}<p><span class="p">+ ${v.pro}</span><br><span class="c">− ${v.con}</span></p>${own?'':`<button class="go" ${S.money<v.p||lvl()<(LVR[v.id]||1)?'disabled':''} onclick="buy('${v.id}')">${lvl()<(LVR[v.id]||1)?'Reach level '+LVR[v.id]:'Buy for $'+v.p}</button>`}</div></div>`
   +`<div class="col">${own?wk(v,st):`<h3>Workshop</h3><div class="card"><small>Buy this ${KN[v.k].toLowerCase()} to service, upgrade and paint it.</small></div>`}</div></div>`}
- else if(tab==2)h+=settingsHTML();else if(tab==3)h+=changelogHTML();else h+='<div class="grid" style="overflow:auto">'+MAPS.map((x,i)=>`<div class="card"><h3>${x.n}</h3><p>${x.d}</p><button class="go" onclick="loadMap(${i});closeMenu()">Ride here</button></div>`).join('')+'</div>';
+ else if(tab==2)h+=questHTML();else if(tab==3)h+=settingsHTML();else if(tab==4)h+=changelogHTML();else if(tab==1)h+=playHTML();else h+='<div class="grid" style="overflow:auto">'+MAPS.map((x,i)=>`<div class="card"><h3>${x.n}</h3><p>${x.d}</p><button class="go" onclick="loadMap(${i});closeMenu()">Ride here</button></div>`).join('')+'</div>';
  m.innerHTML=h+'</div>'}
 function pvInit(){PR=new THREE.WebGLRenderer({antialias:true,alpha:true});PR.setPixelRatio(Math.min(devicePixelRatio,2));PS=new THREE.Scene();PC=new THREE.PerspectiveCamera(32,1,.1,50);PC.position.set(3.1,1.5,3.6);PC.lookAt(0,.75,0);
  PS.add(new THREE.HemisphereLight(0xffffff,0x334433,.9));const dl=new THREE.DirectionalLight(0xfff0dd,1.1);dl.position.set(3,5,4);PS.add(dl);const rim=new THREE.DirectionalLight(0x66aaff,.6);rim.position.set(-4,2,-3);PS.add(rim);
@@ -569,8 +573,9 @@ function pvLoop(t){requestAnimationFrame(pvLoop);const h=$('#pv');if(!paused||!h
 requestAnimationFrame(pvLoop);
 document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)openMenu()});
 /* ---------- v0.14: sky, dust, graphics quality, settings and changelog ---------- */
-const VER='0.18',CL=[
-{v:'0.18',t:'Bug fixes',i:['Fixed menu buttons sometimes not responding after playing: the menu now sits above everything, the on-screen controls are hidden and released while it is open, and a tap that gets lost is re-sent','Fixed the bike and rider leaning away from the turn: they now lean into corners','The game loop now survives an error instead of freezing','Rider animation: pedals move with the cranks, ankles flex, hips bob and sway, out-of-the-saddle sprinting, torso twists into corners, the head stays level and looks into turns, weight drops back when descending and forward when climbing, tuck in flips, legs kick out in whips, and the rider gets back up after a crash']},
+const VER='0.19',CL=[
+{v:'0.19',t:'XP, quests and game modes',i:['XP and levels: earn XP from distance, tricks, wheelies, quests and modes. Level-ups pay a cash bonus, and vehicles and the Adrenaline Junkie map unlock by level','Quests: three active quests (distance, flips, wheelies, airtime, speed, clean riding, boost pads, Coin Rush and Time Trial) that pay money and XP, with a reroll','Game modes: Free Ride, Time Trial (checkpoints and medals scaled to your vehicle), Trick Attack (90 s) and Coin Rush (75 s), with best scores saved per map','New Play tab for picking a mode and a map, a quest board, and a level bar in the HUD and menu']},
+{v:'0.18',t:'Bug fixes and riders',i:['Fixed menu buttons sometimes not responding after playing: the menu now sits above everything, the on-screen controls are hidden and released while it is open, and a tap that gets lost is re-sent','Fixed the bike and rider leaning away from the turn: they now lean into corners','The game loop now survives an error instead of freezing','Rider animation: pedals move with the cranks, ankles flex, hips bob and sway, out-of-the-saddle sprinting, torso twists into corners, the head stays level and looks into turns, weight drops back when descending and forward when climbing, tuck in flips, legs kick out in whips, and the rider gets back up after a crash']},
 {v:'0.17',t:'City and graphics',i:['City: golden-hour lighting with long shadows, lit windows, three building styles, bike lanes, stop lines, neon signs, pedestrians, cafe tables, car wheels and rooftop parapets','Graphics: sun glow, drifting clouds, warmer per-map lighting, filmic tone mapping and a speed-reactive vignette','High graphics: bloom glow, film-style colour grading, anti-aliasing, speed blur, chromatic aberration and film grain','Glossy PBR paint with sky reflections on the vehicles, smooth detailed terrain, depth haze, a glow around the sun, and grass, rocks and bushes outdoors','Vehicle models: brand decals, suspension linkages, bash guards, cables and brake hoses, smoother frame tubes, slotted rotors, spoked wheels with valves and two-row tread lugs, Dualtron hub motors and coil shocks, scooter folding hinges, moto side panels and cooling ribs, taller moto boots, helmet and jersey graphics','App polish: game icon, page description and link-preview tags, theme colour, iOS home-screen icon and name, and Share / Copy link buttons in Settings']},
 {v:'0.16',t:'Intro, models and crashes',i:['Intro: the pixelating logo intro now has a nullden.com link in the bottom-left corner','More detailed vehicles: coil springs on shocks, dark rims with accent stripes, hub flanges, stems and brake levers, bottle, chain and sprocket, handguards, scooter display and springs, rider straps','Realistic crash tumble: the rider is thrown clear and tumbles, bounces and slides while the bike skids','Fixes: normal jumps no longer count as bad landings, and flips and landings are judged more fairly','Sound: synthesized mid/high-pitched electric motor whine that rises with wheel speed (two-tone on the Dualtron), tyre and skid noise that changes with the surface, freewheel clicks, plus jump, landing, hit, crash, boost and trick sounds. Volume in Settings, N to mute']},
 {v:'0.15',t:'Adrenaline Junkie',i:['New map: a giant canyon path with huge ramps, landing tables and boost pads','Wheelies are easier: stronger auto-balance, softer fall-back, shorter distance for the bonus','Flips are easier: faster rotation, stronger auto-levelling and more forgiving landings','City: shop fronts with awnings, rooftop units and billboards, traffic lights, benches, bins, hydrants, signs, manholes, bus stops and a fountain plaza']},
@@ -703,10 +708,87 @@ async function shareGame(b){const d={title:'Dirt Garage 3D',text:'Ride bikes, e-
 async function copyLink(b){const u=location.href;try{await navigator.clipboard.writeText(u);flash(b,'Copied!')}catch(e){try{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();flash(b,'Copied!')}catch(_){flash(b,'Copy failed')}}}
 /* ---------- menu input safety ---------- */
 function releaseTouch(){keys={};hop=false;document.querySelectorAll('#tc button').forEach(b=>{b.classList.remove('on');try{if(b._pid!=null)b.releasePointerCapture(b._pid)}catch(_){}})}
-let pdOK=false,pdX=0,pdY=0,gotClick=false;const MSEL='#menu button,#menu .vi,#dev button';
+let pdOK=false,pdX=0,pdY=0,gotClick=false;const MSEL='#menu button,#menu .vi,#dev button,#res button';
 addEventListener('pointerdown',e=>{pdOK=!!(e.target.closest&&e.target.closest(MSEL));pdX=e.clientX;pdY=e.clientY;gotClick=false},true);
 addEventListener('click',()=>{gotClick=true},true);
 addEventListener('pointerup',e=>{if(!pdOK)return;pdOK=false;if(Math.hypot(e.clientX-pdX,e.clientY-pdY)>12)return;const cx=e.clientX,cy=e.clientY;setTimeout(()=>{if(gotClick)return;const el=document.elementFromPoint(cx,cy),t=el&&el.closest&&el.closest(MSEL);if(t&&!t.disabled)t.click()},40)},true);
-let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{if(!paused){step(dt);hud(dt)}gauge(dt);sndUpdate(dt);if(!paused)renderMain()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+/* ---------- v0.19: XP, quests, game modes ---------- */
+const LVR={car:1,mar:2,kuk:3,sla:4,rail:5,meg:6,dua:8,sur:10,sta:12},MLV=[1,1,1,1,3],KN2={bike:'mountain bike',ebike:'e-bike',scoot:'e-scooter',moto:'e-moto'};
+const need=l=>Math.round(120*Math.pow(l,1.35));
+function XPL(L){let t=0;for(let i=1;i<L;i++)t+=need(i);return t}
+function lvOf(xp){let l=1;while(xp>=XPL(l+1))l++;return l}
+const lvl=()=>lvOf(S.xp||0),xpPct=()=>{const a=XPL(lvl()),b=XPL(lvl()+1);return clamp(Math.round(100*((S.xp||0)-a)/(b-a)),0,100)};
+let xpPop={n:0,t:0};
+function gainXP(n){n=Math.round(n);if(n<=0)return;const a=lvl();S.xp=(S.xp||0)+n;xpPop.n=(xpPop.t>0?xpPop.n:0)+n;xpPop.t=1.8;const b=lvl();if(b>a){let bonus=0;for(let l=a+1;l<=b;l++)bonus+=150*l;S.money+=bonus;toast('LEVEL '+b+'!   +$'+bonus,2800);snd('score');if(paused)ui()}}
+// ----- quests -----
+function genQuest(ex){const L=lvl(),R=Math.random,pick=a=>a[(R()*a.length)|0],owned=V.filter(v=>S.own[v.id]),kinds=[...new Set(owned.map(v=>v.k))],maxTop=Math.max(5,...owned.map(v=>eff(v).top))*3.6,sc=1+L*.08,r5=n=>Math.max(5,Math.round(n/5)*5),r50=n=>Math.round(n/50)*50,maps=MAPS.map((m,i)=>i).filter(i=>MLV[i]<=L);
+ const have=(ex||[]).map(q=>q.k),pool=['dist','distmap','distveh','flips','trickpts','wheelie','air','speed','clean','tt','coin'];if(L>=MLV[4])pool.push('boost');const left=pool.filter(k=>!have.includes(k)),k=pick(left.length?left:pool);let t,d,m,x,mp,vk;
+ switch(k){case 'dist':t=r50(900+L*150);d='Ride '+t+' m';m=t/14;x=t/20;break;
+  case 'distmap':mp=pick(maps);t=r50(700+L*100);d='Ride '+t+' m on '+MAPS[mp].n;m=t/11;x=t/16;break;
+  case 'distveh':vk=pick(kinds);t=r50(900+L*150);d='Ride '+t+' m on your '+KN2[vk];m=t/13;x=t/18;break;
+  case 'flips':t=2+((R()*3)|0)+((L/6)|0);d='Land '+t+' flips';m=t*70;x=t*50;break;
+  case 'trickpts':t=r50(250+L*70);d='Score '+t+' points with a single trick';m=t/4;x=t/5;break;
+  case 'wheelie':t=Math.min(90,12+L*3);d='Wheelie '+t+' m in one go';m=t*6;x=t*5;break;
+  case 'air':t=+(1.4+R()*1.2+Math.min(.8,L*.04)).toFixed(1);d='Stay airborne for '+t+' s in one jump';m=160;x=130;break;
+  case 'speed':t=r5(maxTop*(.55+R()*.3));d='Reach '+t+' km/h';m=120+t*2;x=100+t;break;
+  case 'clean':t=r50(600+L*100);d='Ride '+t+' m without crashing';m=t/8;x=t/10;break;
+  case 'tt':t=1;d='Finish a Time Trial';m=200;x=160;break;
+  case 'coin':t=Math.round(12+L*.8);d='Collect '+t+' coins in Coin Rush';m=t*9;x=t*7;break;
+  default:t=4+((R()*4)|0);d='Hit '+t+' boost pads';m=t*30;x=t*25}
+ return{k,t,p:0,d,m:r5(m*sc),x:r5(x*sc),mp,vk}}
+function newQuests(){S.q=[];for(let i=0;i<3;i++)S.q.push(genQuest(S.q))}
+function ensureQuests(){if(!S.q||S.q.length<3||S.q.some(q=>!q.d))newQuests()}
+function rerollQ(){if(S.money<100)return;S.money-=100;newQuests();save();ui()}
+function prog(type,val,ex){if(!S.q)return;
+ if(type=='dist'){S.xpf=(S.xpf||0)+val/25;if(S.xpf>=1){const n=Math.floor(S.xpf);S.xpf-=n;gainXP(n)}}
+ if(type=='trick'){gainXP(val/10);if(MODE.on&&MODE.id=='trick'&&MODE.cd<=0&&!MODE.done)MODE.score+=val}
+ if(type=='wheelie'){gainXP(ex.pts/10);if(MODE.on&&MODE.id=='trick'&&MODE.cd<=0&&!MODE.done)MODE.score+=ex.pts}
+ const kmh=Math.abs(P.v)*3.6;
+ S.q.forEach((q,i)=>{if(q.done)return;let p=q.p;
+  switch(q.k){case 'dist':if(type=='dist')p+=val;break;case 'distmap':if(type=='dist'&&(S.map|0)==q.mp)p+=val;break;case 'distveh':if(type=='dist'&&cur().k==q.vk)p+=val;break;
+   case 'clean':if(type=='dist')p+=val;if(type=='crash')p=0;break;case 'flips':if(type=='trick')p+=ex.f;break;case 'trickpts':if(type=='trick'&&val>=q.t)p=q.t;break;
+   case 'wheelie':if(type=='wheelie'&&val>=q.t)p=q.t;break;case 'air':if(type=='air'&&val>=q.t)p=q.t;break;case 'speed':if(type=='dist')p=Math.max(p,kmh);break;
+   case 'boost':if(type=='boost')p+=1;break;case 'tt':if(type=='tt')p=1;break;case 'coin':if(type=='coin')p+=val;break}
+  q.p=p;if(p>=q.t){q.done=1;S.money+=q.m;gainXP(q.x);toast('QUEST COMPLETE: '+q.d+'   +$'+q.m+' +'+q.x+' XP',3200);snd('score');S.q[i]=genQuest(S.q);save();if(paused)ui()}})}
+function questHTML(){ensureQuests();return '<div style="overflow:auto;flex:1;min-height:0"><div class="card" style="margin-bottom:10px"><h3>Quests</h3><small>Complete quests while you ride for money and XP. A new one appears each time you finish one.</small></div><div class="grid">'+S.q.map(q=>{const pc=clamp(Math.round(100*q.p/q.t),0,100);return `<div class="card"><h3>${q.d}</h3><div class="pb"><s style="width:${pc}%;background:#5be36a"></s></div><small>${Math.min(q.t,+q.p.toFixed(q.k=='air'?1:0))} / ${q.t} · Reward $${q.m} + ${q.x} XP</small></div>`}).join('')+'</div><div class="tabs" style="margin-top:10px"><button onclick="rerollQ()">Reroll quests ($100)</button></div></div>'}
+// ----- game modes -----
+const MODES=[{id:'free',n:'Free Ride',d:'Ride anywhere with no rules. Quests still count.'},{id:'tt',n:'Time Trial',d:'Hit every checkpoint as fast as you can. Medals depend on your time and your vehicle.'},{id:'trick',n:'Trick Attack',d:'90 seconds. Land the biggest trick and wheelie score you can.'},{id:'coin',n:'Coin Rush',d:'Collect as many coins as you can in 75 seconds. Look for coins above the jumps.'}];
+const CPS=[[[0,-120],[60,-60],[120,0],[60,60],[0,120],[-60,60],[-120,0],[-60,-60],[0,-165]],[1,2,3,4,5,6].map(i=>[75*Math.cos(i*Math.PI/3),75*Math.sin(i*Math.PI/3)]),[[0,-110],[26,-62],[-26,-14],[0,34],[26,82],[0,130],[0,172]],[-120,-70,-20,30,80,130,170].map(z=>[cz(z),z]),[[-110,-45],[-110,97],[-55,175],[0,6],[0,-117],[55,-175],[110,-25],[110,145]]],MED=[[55,70,90],[36,46,60],[30,40,55],[38,50,65],[65,80,100]];
+let MODE={id:'free',on:0},CPOBJ=[],CNOBJ=null;
+function setMode(id){S.mode=id;save();ui()}
+function startRide(i){if(lvl()<MLV[i])return;loadMap(i);modeStart();closeMenu()}
+function playHTML(){const L=lvl(),cur=S.mode||'free',md=MODES.find(m=>m.id==cur);
+ return '<div style="overflow:auto;flex:1;min-height:0"><div class="card" style="margin-bottom:10px"><h3>Game mode</h3><div class="tabs">'+MODES.map(m=>`<button class="${cur==m.id?'on':'x'}" onclick="setMode('${m.id}')">${m.n}</button>`).join('')+'</div><small>'+md.d+'</small></div><div class="grid">'+MAPS.map((x,i)=>{const lk=L<MLV[i],bk=S.bt&&S.bt[i+'_'+cur];return `<div class="card"><h3>${x.n}</h3><p>${x.d}</p>${bk!=null&&cur!='free'?'<small>Best: '+(cur=='tt'?bk.toFixed(1)+' s':bk)+'</small><br>':''}<button class="go" ${lk?'disabled':''} onclick="startRide(${i})">${lk?'Reach level '+MLV[i]:'Ride here'}</button></div>`}).join('')+'</div></div>'}
+function clearMode(){CPOBJ=[];CNOBJ=null}
+function modeStart(){clearMode();const id=S.mode||'free';MODE={id,on:id!='free',cd:id=='free'?0:3,t:0,cp:0,score:0,coins:0,total:0,done:0,run:0};
+ if(id=='tt')buildCPs();if(id=='coin'){MODE.t=75;spawnCoins()}if(id=='trick')MODE.t=90;if(MODE.on)toast(MODES.find(m=>m.id==id).n,1400)}
+function buildCPs(){const L=CPS[S.map|0],st=MAP.st;L.forEach(([x,z],i)=>{const pv=i?L[i-1]:[st[0],st[1]],g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(4.2,.35,8,28),new THREE.MeshBasicMaterial({color:0xff7a1a})),beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,40,8,1,true),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide}));
+  ring.position.y=4.2;ring.rotation.y=Math.atan2(x-pv[0],z-pv[1]);beam.position.y=20;g.add(ring,beam);g.position.set(x,Hm(x,z),z);g.userData.ns=1;world.add(g);CPOBJ.push(g)})}
+function spawnCoins(){const R=rng(9+(S.map|0)*7+((Math.random()*999)|0)),A=[];let t=0;
+ while(A.length<40&&t++<6000){const x=(R()-.5)*360,z=(R()-.5)*360,su=MAP.surf(x,z);if(su!='road'&&su!='dirt')continue;if(B.some(b=>Math.abs(x-b.x)<b.hx+2.5&&Math.abs(z-b.z)<b.hz+2.5))continue;A.push([x,Hm(x,z)+1.1,z])}
+ for(const j of J.slice(0,14))for(let k=0;k<3;k++){const z=j.z+(k-1)*5;A.push([j.x,Hm(j.x,z)+2.6+(k==1?1.2:0),z])}
+ const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,.6,.12,16).rotateZ(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc107}),A.length);m.frustumCulled=false;m.userData.ns=1;world.add(m);CNOBJ={m,A,alive:A.map(()=>1),o:new THREE.Object3D()};MODE.total=A.length}
+function coinStep(){const C=CNOBJ;if(!C)return;const T=performance.now()/1000;
+ C.A.forEach((c,i)=>{const o=C.o;if(C.alive[i]&&Math.hypot(P.x-c[0],P.z-c[2])<2.6&&Math.abs(P.y+.8-c[1])<2.6){C.alive[i]=0;MODE.coins++;prog('coin',1);snd('score');gainXP(2)}
+  o.position.set(c[0],c[1]+Math.sin(T*3+i)*.15,c[2]);o.rotation.y=T*3+i;o.scale.setScalar(C.alive[i]?1:0);o.updateMatrix();C.m.setMatrixAt(i,o.matrix)});C.m.instanceMatrix.needsUpdate=true}
+function ttStep(){const L=CPS[S.map|0],p=L[MODE.cp];if(!p)return;
+ CPOBJ.forEach((g,i)=>{const cu=i==MODE.cp,fin=i==L.length-1;g.visible=i>=MODE.cp;g.children[0].material.color.setHex(cu?(fin?0x37ff7a:0xff7a1a):0x666666);g.children[1].material.opacity=cu?.3:.08;g.children[0].scale.setScalar(cu?1+Math.sin(performance.now()/180)*.06:.8)});
+ if(Math.hypot(P.x-p[0],P.z-p[1])<10){MODE.cp++;snd('score');if(MODE.cp>=L.length)modeEnd();else toast('Checkpoint '+MODE.cp+'/'+L.length,700)}}
+function modeStep(dt){if(!MODE.on||MODE.done)return;
+ if(MODE.cd>0){const s=MAP.st,c0=Math.ceil(MODE.cd);P.v=0;P.x=s[0];P.z=s[1];P.h=0;P.mh=0;P.y=Hm(s[0],s[1]);P.vy=0;MODE.cd-=dt;if(Math.ceil(MODE.cd)!=c0){snd('click');if(MODE.cd<=0){toast('GO!',700);snd('boost')}}return}
+ if(MODE.id=='tt'){if(!MODE.run&&Math.abs(P.v)>1)MODE.run=1;if(MODE.run)MODE.t+=dt;ttStep()}
+ else{MODE.t-=dt;if(MODE.id=='coin')coinStep();if(MODE.t<=0)modeEnd()}}
+function modeEnd(){if(MODE.done)return;MODE.done=1;const id=MODE.id;let m=0,x=0,txt='';const val=id=='tt'?MODE.t:id=='trick'?MODE.score:MODE.coins;
+ if(id=='tt'){const f=clamp(26/eff(cur()).top,.8,1.6),md=MED[S.map|0].map(v=>v*f),t=MODE.t,medal=t<=md[0]?'Gold':t<=md[1]?'Silver':t<=md[2]?'Bronze':'No medal';[m,x]=medal=='Gold'?[300,200]:medal=='Silver'?[180,120]:medal=='Bronze'?[100,70]:[40,30];txt='Time '+t.toFixed(1)+' s ('+medal+')';prog('tt')}
+ else if(id=='trick'){m=Math.round(MODE.score/15);x=Math.round(MODE.score/8)+20;txt='Trick score '+MODE.score}
+ else{m=MODE.coins*10;x=MODE.coins*6+20;txt='Coins '+MODE.coins+' / '+MODE.total}
+ const key=(S.map|0)+'_'+id,b=S.bt=S.bt||{},old=b[key],better=old==null||(id=='tt'?val<old:val>old);if(better)b[key]=val;S.money+=m;gainXP(x);save();showRes(txt,m,x,better&&old!=null)}
+function showRes(txt,m,x,nb){paused=true;releaseTouch();document.body.classList.add('mn');const r=$('#res');r.innerHTML='<div class="card" style="min-width:260px;text-align:center"><h2>'+MODES.find(q=>q.id==MODE.id).n+' complete</h2><p>'+txt+'</p><p>+$'+m+' · +'+x+' XP'+(nb?' · New best!':'')+'</p><div class="tabs" style="justify-content:center"><button class="go" onclick="resRetry()">Retry</button><button onclick="resMenu()">Menu</button></div></div>';r.style.display='flex'}
+function hideRes(){const r=$('#res');if(r)r.style.display='none'}
+function resRetry(){hideRes();loadMap(S.map|0);modeStart();closeMenu()}
+function resMenu(){hideRes();MODE={id:'free',on:0};openMenu()}
+function hudX(){xpPop.t=Math.max(0,xpPop.t-.1);const md=$('#md');if(MODE.on&&!MODE.done){md.style.display='block';const L=CPS[S.map|0];md.innerHTML=MODE.cd>0?'<b style="font-size:34px">'+Math.ceil(MODE.cd)+'</b>':MODE.id=='tt'?'Time <b>'+MODE.t.toFixed(1)+'</b> · Checkpoint '+Math.min(MODE.cp+1,L.length)+'/'+L.length:MODE.id=='trick'?'Time <b>'+Math.max(0,Math.ceil(MODE.t))+'</b> · Score <b>'+MODE.score+'</b>':'Time <b>'+Math.max(0,Math.ceil(MODE.t))+'</b> · Coins <b>'+MODE.coins+'</b>/'+MODE.total}else md.style.display='none'}
+ensureQuests();
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{if(!paused){step(dt);modeStep(dt);hud(dt)}gauge(dt);sndUpdate(dt);if(!paused)renderMain()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 applyGfx();applyTsz();loadMap(S.map||0);cam.position.set(P.x,P.y+4,P.z-8);openMenu();setInterval(save,5000);requestAnimationFrame(loop);
 </script></body></html>
